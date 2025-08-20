@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "312838939017",
+    "project_id": "control-gorras",
+    "storage_bucket": "control-gorras.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:312838939017:android:d18959ba406d5a1da70158",
+        "android_client_info": {
+          "package_name": "com.aycompro.controldemateriaprima"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCjjtFZRseEQk8KB_4KlfqOSYDyIxqahSs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

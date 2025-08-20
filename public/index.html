@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>AY COMPRO ADMINISTRACIÓN</title>
+  <meta name="theme-color" content="#377DFF" />
+  <link rel="manifest" href="manifest.webmanifest" />
+
+  <style>
+    :root {
+      --primary:#377DFF;
+      --bg:#F5F9FF;
+      --card:#FFFFFF;
+      --text:#0F172A;
+      --muted:#64748B;
+      --border:#C7D2FE;
+      --radius:16px;
+    }
+    html,body {margin:0;padding:0;height:100%;font-family:system-ui,Segoe UI,Roboto,Arial}
+    body {background:var(--bg);color:var(--text)}
+
+    .center {min-height:100dvh;display:grid;place-items:center;padding:16px}
+    .card {
+      background:var(--card);
+      border-radius:var(--radius);
+      width:min(480px, 92vw);
+      box-shadow: 0 10px 30px rgba(55,125,255,.15);
+      padding:24px 24px 20px;
+    }
+    .logo {display:flex;align-items:center;gap:10px;margin-bottom:6px}
+    .logo img {height:28px}
+    h1 {font-size:18px;margin:0 0 16px 0;text-align:center}
+    .muted {color:var(--muted);font-size:13px}
+
+    .input {display:block;width:100%;padding:12px 14px;border-radius:12px;border:1px solid #E5E7EB;margin:8px 0 0 0;font-size:15px}
+    .btn {
+      display:inline-grid; place-items:center; width:100%;
+      height:46px; margin:14px 0 8px; border-radius:12px; border:0;
+      background:var(--primary); color:#fff; font-weight:600; cursor:pointer;
+    }
+    .btn:disabled {opacity:.6;cursor:not-allowed}
+    .note {min-height:20px;color:#ef4444;font-size:13px}
+
+    /* App shell */
+    .app {display:none; min-height:100dvh}
+    .topbar {
+      position:sticky; top:0; z-index:10; backdrop-filter:saturate(1.2) blur(6px);
+      display:flex; align-items:center; justify-content:space-between; gap:8px;
+      padding:12px 16px; border-bottom:1px solid #eef2ff; background:rgba(255,255,255,.7)
+    }
+    .title {font-weight:700}
+    .logout {border:1px solid #dbeafe; background:#fff; color:#1e293b; padding:8px 12px; border-radius:10px; cursor:pointer}
+
+    .container {max-width:980px;margin:16px auto;padding:0 16px}
+    .grid {display:grid; gap:12px}
+    @media (min-width:720px){ .grid {grid-template-columns: 1fr 1fr} }
+    .tile {
+      background:#fff; border-radius:14px; border:2px solid var(--border);
+      padding:16px; cursor:pointer;
+    }
+    .tile:hover {box-shadow:0 8px 24px rgba(55,125,255,.12)}
+    .tile h3 {margin:0 0 6px 0}
+    .tile p {margin:0;color:var(--muted);font-size:14px}
+
+    /* views */
+    .view {display:none}
+    .section {background:#fff;border-radius:14px;padding:16px;margin-bottom:12px;border:1px solid #e5e7eb}
+
+    /* Botones de cantidad (operador) */
+    .qbtn{
+      background:#fff; border:1px solid var(--primary); color:var(--primary);
+      padding:8px 12px; border-radius:999px; font-weight:600; cursor:pointer;
+    }
+    .qbtn:hover{ background:#F5FAFF; }
+  </style>
+</head>
+<body>
+
+  <!-- ============ LOGIN ============ -->
+  <div id="loginScreen" class="center">
+    <div class="card">
+      <div class="logo">
+        <img src="C:\Users\Chimb\OneDrive\Documentos\APP AYCOMPRO MATERIA PRIMA\app\src\main\res\drawable\aycompro_logo.png" alt="AYCOMPRO" />
+      </div>
+      <h1>AY COMPRO ADMINISTRACIÓN</h1>
+
+      <label class="muted">Correo</label>
+      <input id="email" class="input" type="email" placeholder="usuario@correo.com" />
+      <label class="muted" style="margin-top:10px">Contraseña</label>
+      <input id="pass" class="input" type="password" placeholder="••••••••" />
+
+      <button id="btnLogin" class="btn">Entrar</button>
+      <div id="loginMsg" class="note"></div>
+      <div class="muted" style="margin-top:6px">Soporta cuentas creadas en Firebase Auth (Email/Password).</div>
+    </div>
+  </div>
+
+  <!-- ============ APP ============ -->
+  <div id="app" class="app">
+    <div class="topbar">
+      <div class="title" id="roleTitle">Inicio</div>
+      <button id="btnLogout" class="logout">Salir</button>
+    </div>
+
+    <div class="container">
+      <!-- ====== ADMIN ====== -->
+      <div id="adminView" class="view">
+        <div class="section">
+          <h2 style="margin:0 0 8px 0">Inicio</h2>
+          <p class="muted" style="margin:0">Selecciona una opción</p>
+        </div>
+
+        <div class="grid">
+          <div class="tile" data-open="admin-procesos">
+            <h3>Procesos</h3>
+            <p>Movimiento, stock, colores…</p>
+          </div>
+
+          <div class="tile" data-open="admin-historial">
+            <h3>Historial de gorras</h3>
+            <p>Movimientos recientes</p>
+          </div>
+
+          <div class="tile" data-open="admin-terminado">
+            <h3>Terminado — Semana</h3>
+            <p>Con fotos grandes (scroll vertical)</p>
+          </div>
+
+          <div class="tile" data-open="admin-agregar-color">
+            <h3>Agregar color al catálogo</h3>
+            <p>Alta de color con foto + listado</p>
+          </div>
+
+          <div class="tile" data-open="admin-ventas">
+            <h3>Ventas — Semana (por color)</h3>
+            <p>Resumen simple por color</p>
+          </div>
+        </div>
+
+        <!-- Subpantallas demo -->
+        <div class="section" id="admin-procesos" style="display:none">
+          <h3>Procesos</h3>
+          <p class="muted">Aquí va tu UI de “Movimiento”, “Stock”, etc. (web).</p>
+        </div>
+        <div class="section" id="admin-historial" style="display:none">
+          <h3>Historial de gorras</h3>
+          <p class="muted">Renderiza /movements aquí.</p>
+        </div>
+        <div class="section" id="admin-terminado" style="display:none">
+          <h3>Terminado — Semana</h3>
+          <p class="muted">Lista con imágenes grandes.</p>
+        </div>
+        <div class="section" id="admin-agregar-color" style="display:none">
+          <h3>Agregar color al catálogo</h3>
+          <p class="muted">Formulario + listado de colores con foto.</p>
+        </div>
+        <div class="section" id="admin-ventas" style="display:none">
+          <h3>Ventas — Semana (por color)</h3>
+          <p class="muted">Consulta /movements con to:"VENTA".</p>
+        </div>
+      </div>
+
+      <!-- ====== OPERADOR ====== -->
+      <div id="operatorView" class="view">
+        <div class="section">
+          <h2 style="margin:0 0 8px 0">Operador</h2>
+          <p class="muted" style="margin:0">Movimiento: <b>SEGUIMIENTO → TERMINADO</b> con foto obligatoria.</p>
+        </div>
+
+        <!-- Bloque funcional de movimiento rápido -->
+        <div class="section">
+          <h3 style="margin-top:0">Movimiento rápido</h3>
+
+          <div id="op-move" style="display:flex; flex-direction:column; gap:12px; max-width:680px;">
+            <!-- Color -->
+            <div>
+              <label style="display:block; font-weight:600; margin-bottom:4px;">Color</label>
+              <select id="colorSelect" style="width:100%; padding:10px; border-radius:10px; border:1px solid #d0d7e2;"></select>
+              <small id="colorBase" style="display:block; color:#6b7280; margin-top:6px;"></small>
+            </div>
+
+            <!-- Cantidad -->
+            <div>
+              <label style="display:block; font-weight:600; margin-bottom:4px;">Cantidad</label>
+              <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center">
+                <button type="button" class="qbtn" data-q="6">6</button>
+                <button type="button" class="qbtn" data-q="12">12</button>
+                <button type="button" class="qbtn" data-q="24">24</button>
+                <button type="button" class="qbtn" data-q="48">48</button>
+                <button type="button" id="minus1" class="qbtn">-1</button>
+                <button type="button" id="plus1" class="qbtn">+1</button>
+                <input type="number" id="qtyInput" min="0" value="12"
+                       style="width:120px; padding:10px; border-radius:10px; border:1px solid #d0d7e2;">
+              </div>
+            </div>
+
+            <!-- Foto obligatoria -->
+            <div>
+              <label style="display:block; font-weight:600; margin-bottom:4px;">
+                Foto (obligatoria) – SEGUIMIENTO → TERMINADO
+              </label>
+              <input type="file" id="photoFile" accept="image/*" />
+              <div id="previewBox" style="margin-top:8px;"></div>
+            </div>
+
+            <!-- Botón guardar -->
+            <div style="display:flex; gap:8px; align-items:center;">
+              <button id="saveBtn"
+                      style="background:#377DFF; color:#fff; border:0; padding:12px 18px; border-radius:12px; font-weight:600;">
+                Guardar movimiento
+              </button>
+              <span id="status" style="color:#6b7280;"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FIREBASE ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.3/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.3/firebase-auth.js";
+    import {
+      getFirestore, doc, getDoc, setDoc, serverTimestamp,
+      collection, getDocs, runTransaction
+    } from "https://www.gstatic.com/firebasejs/10.12.3/firebase-firestore.js";
+    import {
+      getStorage, ref, uploadBytes, getDownloadURL
+    } from "https://www.gstatic.com/firebasejs/10.12.3/firebase-storage.js";
+
+    // Config de tu proyecto
+    const firebaseConfig = {
+      apiKey: "AIzaSyBd7sAEPFwaEyYygHZi6jHsYn2AOQqxu5c",
+      authDomain: "control-gorras.firebaseapp.com",
+      projectId: "control-gorras",
+      storageBucket: "control-gorras.firebasestorage.app",
+      messagingSenderId: "312838939017",
+      appId: "1:312838939017:web:80f79ab515d8f566a70158",
+      measurementId: "G-1L2HJ2FSQ7"
+    };
+
+    const app  = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db   = getFirestore(app);
+    const storage = getStorage(app);
+
+    // ====== UI helpers ======
+    const qs  = (s) => document.querySelector(s);
+    const qsa = (s) => Array.from(document.querySelectorAll(s));
+    const show = (el, on=true) => el.style.display = on ? "block" : "none";
+
+    const $login     = qs("#loginScreen");
+    const $app       = qs("#app");
+    const $btnLogin  = qs("#btnLogin");
+    const $btnLogout = qs("#btnLogout");
+    const $msg       = qs("#loginMsg");
+    const $roleTitle = qs("#roleTitle");
+
+    const $adminView    = qs("#adminView");
+    const $operatorView = qs("#operatorView");
+
+    // tiles → subpantallas (demo)
+    qsa(".tile").forEach(t => {
+      t.addEventListener("click", () => {
+        const id = t.dataset.open;
+        qsa("#adminView .section[id^='admin-']").forEach(s => s.style.display = "none");
+        const target = qs(`#${id}`);
+        if (target) target.style.display = "block";
+        window.scrollTo({ top: target?.offsetTop ?? 0, behavior: "smooth" });
+      });
+    });
+
+    // ====== Auth: login / logout ======
+    $btnLogin.addEventListener("click", async () => {
+      $btnLogin.disabled = true; $msg.textContent = "";
+      const email = qs("#email").value.trim();
+      const pass  = qs("#pass").value;
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+      } catch (e) {
+        console.error(e);
+        $msg.textContent = "Error: " + (e?.message ?? "no se pudo iniciar sesión");
+      } finally {
+        $btnLogin.disabled = false;
+      }
+    });
+
+    $btnLogout.addEventListener("click", async () => {
+      await signOut(auth);
+    });
+
+    // ====== Ruteo por rol ======
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        show($app, false);
+        show($login, true);
+        return;
+      }
+
+      try {
+        const uref = doc(db, "users", user.uid);
+        let snap = await getDoc(uref);
+        if (!snap.exists()) {
+          await setDoc(uref, {
+            email: user.email || "",
+            displayName: user.displayName || "",
+            role: "operator",
+            createdAt: serverTimestamp()
+          }, { merge: true });
+          snap = await getDoc(uref);
+        }
+
+        const role = (snap.data()?.role || "operator").toLowerCase();
+        renderByRole(role);
+      } catch (e) {
+        console.error("Error leyendo rol:", e);
+        renderByRole("operator");
+      }
+    });
+
+    function renderByRole(role){
+      show($login, false);
+      show($app, true);
+      if (role === "admin") {
+        $roleTitle.textContent = "Administrador";
+        show($adminView, true);
+        show($operatorView, false);
+      } else {
+        $roleTitle.textContent = "Operador";
+        show($adminView, false);
+        show($operatorView, true);
+      }
+    }
+
+    /* ===========================
+       LÓGICA: OPERADOR (WEB)
+       =========================== */
+
+    // Refs UI Operador
+    const colorSelect = qs('#colorSelect');
+    const colorBase   = qs('#colorBase');
+    const qtyInput    = qs('#qtyInput');
+    const photoFile   = qs('#photoFile');
+    const previewBox  = qs('#previewBox');
+    const saveBtn     = qs('#saveBtn');
+    const statusEl    = qs('#status');
+
+    // Botones rápidos cantidad
+    qsa('.qbtn[data-q]').forEach(btn => {
+      btn?.addEventListener('click', () => { qtyInput.value = btn.dataset.q; });
+    });
+    qs('#minus1')?.addEventListener('click', () => {
+      const v = Math.max(0, (parseInt(qtyInput.value||"0",10)-1)); qtyInput.value = v;
+    });
+    qs('#plus1')?.addEventListener('click', () => {
+      const v = (parseInt(qtyInput.value||"0",10)+1); qtyInput.value = v;
+    });
+
+    // Preview de foto
+    photoFile?.addEventListener('change', () => {
+      previewBox.innerHTML = '';
+      const f = photoFile.files?.[0];
+      if (!f) return;
+      const url = URL.createObjectURL(f);
+      const img = document.createElement('img');
+      img.src = url; img.style.maxHeight = '220px'; img.style.borderRadius = '12px';
+      previewBox.appendChild(img);
+    });
+
+    // Cargar catálogo de colores
+    async function loadColors() {
+      try {
+        const snap = await getDocs(collection(db, 'colors'));
+        const ids = [];
+        snap.forEach(d => ids.push(d.id));
+        ids.sort((a,b)=>a.localeCompare(b));
+        if (colorSelect) {
+          colorSelect.innerHTML = ids.map(id => `<option value="${id}">${id.toUpperCase()}</option>`).join('');
+          if (ids.length) updateColorBase(ids[0]);
+        }
+      } catch (e) {
+        console.error("Error cargando colores:", e);
+      }
+    }
+    colorSelect?.addEventListener('change', () => updateColorBase(colorSelect.value));
+
+    async function updateColorBase(colorId){
+      try {
+        if (colorBase) colorBase.textContent = 'Cargando foto base…';
+        const d = await getDoc(doc(db,'colors',colorId));
+        const url = d.exists() ? (d.data().photoUrl || '') : '';
+        if (colorBase) colorBase.innerHTML = url ? `Foto base: <a href="${url}" target="_blank">${url}</a>` : 'Sin foto base';
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    await loadColors();
+
+    // Guardar movimiento SEGUIMIENTO → TERMINADO
+    saveBtn?.addEventListener('click', async () => {
+      try {
+        statusEl.textContent = '';
+        const user = auth.currentUser;
+        if (!user) { statusEl.textContent = 'Debes iniciar sesión.'; return; }
+
+        const colorId = colorSelect?.value || '';
+        const qty = parseInt(qtyInput?.value || '0', 10);
+        const file = photoFile?.files?.[0];
+
+        if (!colorId) { statusEl.textContent = 'Selecciona un color.'; return; }
+        if (!qty || qty <= 0) { statusEl.textContent = 'Cantidad > 0.'; return; }
+        if (!file) { statusEl.textContent = 'Sube una foto (obligatoria).'; return; }
+
+        saveBtn.disabled = true;
+        saveBtn.textContent = 'Guardando…';
+
+        // 1) Subir foto a Storage
+        const stamp = new Date().toISOString().replace(/[:.]/g,'');
+        const sref = ref(storage, `uploads/${user.uid}/movements/${stamp}.jpg`);
+        await uploadBytes(sref, file);
+        const photoUrl = await getDownloadURL(sref);
+
+        // 2) Transacción (stock + movements)
+        const stockRef = doc(db, 'stock', colorId);
+        const movesCol = collection(db, 'movements');
+
+        await runTransaction(db, async (tx) => {
+          const snap = await tx.get(stockRef);
+          let cur = { almacen:0, fabrica:0, seguimiento:0, terminado:0, venta:0 };
+          if (snap.exists()) {
+            const d = snap.data();
+            cur = {
+              almacen: d.almacen|0, fabrica: d.fabrica|0, seguimiento: d.seguimiento|0,
+              terminado: d.terminado|0, venta: d.venta|0
+            };
+          }
+          const segNuevo = cur.seguimiento - qty;
+          if (segNuevo < 0) throw new Error('No hay suficiente en SEGUIMIENTO');
+          const terNuevo = cur.terminado + qty;
+
+          tx.set(stockRef, {
+            almacen: cur.almacen,
+            fabrica: cur.fabrica,
+            seguimiento: segNuevo,
+            terminado: terNuevo,
+            venta: cur.venta,
+            updatedAt: Date.now()
+          });
+
+          tx.set(doc(movesCol), {
+            colorId,
+            qty,
+            from: "SEGUIMIENTO",
+            to: "TERMINADO",
+            createdAt: serverTimestamp(),
+            photoUrl,
+            userId: user.uid
+          });
+        });
+
+        statusEl.textContent = 'Movimiento guardado 👍';
+        if (photoFile) photoFile.value = '';
+        if (previewBox) previewBox.innerHTML = '';
+      } catch (e) {
+        console.error(e);
+        statusEl.textContent = 'Error: ' + (e.message || e);
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = 'Guardar movimiento';
+      }
+    });
+  </script>
+</body>
+</html>
